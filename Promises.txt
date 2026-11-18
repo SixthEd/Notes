@@ -785,147 +785,147 @@ Async await
 	A
 	D
 	B
-	1
-
+	
 	console.log("C") runs.
-	2
 
 	f1() starts and prints A.
-	3
 
 	await suspends f1(); its continuation is scheduled as a microtask.
-	4
 	
 	The synchronous code prints D.
-	5
 
 	The microtask resumes f1() and prints B.
 
 	Important: await doesn't block the entire JavaScript thread. It suspends the current async function while other synchronous code can continue.
 	
 4. Important async edge cases
+
 	Edge case 1: Returning a Promise
 
-	async function f1() {
-	    return Promise.resolve(20);
-	}
+		async function f1() {
+		    return Promise.resolve(20);
+		}
 
-	f1().then(console.log);
+		f1().then(console.log);
 
-	// Output: 20
+		// Output: 20
 
-	The Promise returned by f1() adopts the outcome of Promise.resolve(20). You don't get a nested Promise as the final result.
+		The Promise returned by f1() adopts the outcome of Promise.resolve(20). You don't get a nested Promise as the final result.
+	
 	Edge case 2: Throwing an error
 
-	async function f1() {
-	    throw new Error("Failed");
-	}
+		async function f1() {
+		    throw new Error("Failed");
+		}
 
-	f1().catch(error => console.log(error.message));
+		f1().catch(error => console.log(error.message));
 
-	// Output: Failed
+		// Output: Failed
 
-	Rule: An error thrown inside an async function causes its returned Promise to reject.
+		Rule: An error thrown inside an async function causes its returned Promise to reject.
+	
 	Edge case 3: Awaiting a rejected Promise
 
-	async function f1() {
-	    await Promise.reject("Error");
-	}
+		async function f1() {
+		    await Promise.reject("Error");
+		}
 
-	f1().catch(console.log);
+		f1().catch(console.log);
 
-	// Output: Error
+		// Output: Error
 
-	When the awaited Promise rejects, await throws that rejection reason inside the async function. If you don't handle it with try...catch, the async function's returned Promise rejects.
+		When the awaited Promise rejects, await throws that rejection reason inside the async function. If you don't handle it with try...catch, the async function's returned Promise rejects.
+	
 	Edge case 4: Catching an awaited error
 
-	async function f1() {
-	    try {
-		await Promise.reject("Error");
-	    } catch (error) {
-		console.log(error);
-	    }
+		async function f1() {
+		    try {
+			await Promise.reject("Error");
+		    } catch (error) {
+			console.log(error);
+		    }
 
-	    return 10;
-	}
+		    return 10;
+		}
 
-	f1().then(console.log);
+		f1().then(console.log);
 
-	// Output:
-	// Error
-	// 10
+		// Output:
+		// Error
+		// 10
 
-	The catch handles the error, so the function continues and returns 10. Its Promise fulfills with 10.
+		The catch handles the error, so the function continues and returns 10. Its Promise fulfills with 10.
 	
-Edge case 5: Awaiting a normal value
+	Edge case 5: Awaiting a normal value
 
-	async function f1() {
-	    const result = await 20;
-	    console.log(result);
-	}
+		async function f1() {
+		    const result = await 20;
+		    console.log(result);
+		}
 
-	f1();
+		f1();
 
-	// Output: 20
+		// Output: 20
 
-	await accepts values that aren't Promises, too. It treats 20 like an already-fulfilled value, but the async function still suspends and resumes through a microtask.
+		await accepts values that aren't Promises, too. It treats 20 like an already-fulfilled value, but the async function still suspends and resumes through a microtask.
 	
-Edge case 6: An async function without await
+	Edge case 6: An async function without await
 
-	async function f1() {
-	    console.log("A");
-	    return 10;
-	}
+		async function f1() {
+		    console.log("A");
+		    return 10;
+		}
 
-	console.log("B");
+		console.log("B");
 
-	f1().then(console.log);
+		f1().then(console.log);
 
-	console.log("C");
+		console.log("C");
 
-	Output:
-	B
-	A
-	C
-	10
+		Output:
+		B
+		A
+		C
+		10
 
-	The function executes synchronously until it finishes because there is no await. However, the .then() callback still runs as a microtask.
+		The function executes synchronously until it finishes because there is no await. However, the .then() callback still runs as a microtask.
 	
-Edge case 7: Awaiting a pending Promise
+	Edge case 7: Awaiting a pending Promise
 
-	async function f1() {
-	    await new Promise(() => {});
+		async function f1() {
+		    await new Promise(() => {});
 
-	    console.log("Finished");
-	}
+		    console.log("Finished");
+		}
 
-	console.log(f1());
+		console.log(f1());
 
-	The Promise passed to await never settles. Therefore:
+		The Promise passed to await never settles. Therefore:
 
-	    f1() suspends indefinitely.
+		    f1() suspends indefinitely.
 
-	    "Finished" is never printed.
+		    "Finished" is never printed.
 
-	    The Promise returned by f1() remains pending.
-	  
-	   Reason: Promise inside it never be complete it will never be completed
+		    The Promise returned by f1() remains pending.
+		  
+		   Reason: Promise inside it never be complete it will never be completed
 
-Edge case 8: return await versus return
+	Edge case 8: return await versus return
 
-	async function f1() {
-	    return await Promise.resolve(10);
-	}
+		async function f1() {
+		    return await Promise.resolve(10);
+		}
 
-		This fulfills with 10.
+			This fulfills with 10.
 
-	async function f2() {
-	    return Promise.resolve(10);
-	}
+		async function f2() {
+		    return Promise.resolve(10);
+		}
 
-		This also fulfills with 10.
+			This also fulfills with 10.
 
-	For these simple examples, both produce the same final value. But return await can matter when using try...catch, because it allows a rejection to be thrown inside the function's try block and caught there.
+		For these simple examples, both produce the same final value. But return await can matter when using try...catch, because it allows a rejection to be thrown inside the function's try block and
+		caught there.
 	
 5. Quick revision
 

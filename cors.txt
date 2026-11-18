@@ -1,11 +1,12 @@
 Cors:
 Cross origin resourse sharing
+CORS is a browser-enforced security mechanism that controls whether JavaScript can access a response from a different origin, based on the server's CORS headers.
 
 Origin: Protocol + host + Port
 
-Protocol: This specifies whether the resource is accessed via HTTP or HTTPS.
-Hostname: This is the domain name or IP address of the server (e.g., www.example.com).
-Port: This is the numerical identifier for the network port the server is listening on (e.g., 80 for HTTP, 443 for HTTPS).
+	Protocol: This specifies whether the resource is accessed via HTTP or HTTPS.
+	Hostname: This is the domain name or IP address of the server (e.g., www.example.com).
+	Port: This is the numerical identifier for the network port the server is listening on (e.g., 80 for HTTP, 443 for HTTPS).
 
 An origin is defined by the protocol, host, and port. If a request is sent to a resource with the same protocol, host, and port as the page that initiated the request, it is called a same-origin request. If the request is sent to a different origin (different protocol, host, or port), it is called a cross-origin request.
 
@@ -26,9 +27,9 @@ To prevent such CSRF issues, all browsers now implement the same-origin policy.
 
 The server response headers must include the following:
 
-Access-Control-Allow-Methods
-Access-Control-Allow-Headers
-Access-Control-Allow-Origin
+	Access-Control-Allow-Methods
+	Access-Control-Allow-Headers
+	Access-Control-Allow-Origin
 
 Cross-Origin Request is sending requests from one origin to another. CORS allows one server to say it only accepts connections coming from a whitelist of origins.
 
@@ -136,3 +137,167 @@ Browser sends a preflight (OPTIONS request) only if:
 
 	In preflight, browser first checks permission.
 	In normal cross-origin requests, browser checks CORS headers on the actual response.
+	
+	
+
+
+CSRF (Cross-Site Request Forgery) is an attack where a malicious website tricks a user's browser into sending an unwanted request to another website where the user is already authenticated.
+
+	The browser automatically includes relevant cookies with the request, so the server may mistakenly treat it as a legitimate action by the user.
+	Example: Banking website
+	Suppose you are logged in to bank.com.
+	1. Your browser has an authentication cookie for bank.com.
+	2. You visit a malicious website while still logged in.
+	3. That website causes your browser to send a request to bank.com to transfer money.
+	4. Your browser automatically attaches the bank's authentication cookie.
+	5. The bank server sees a valid session and may execute the transfer.
+	The attacker doesn't need to know your password or steal your cookie.
+		
+	How does the attack work?
+		
+		You log in to bank.com
+			|
+			v
+		Browser stores authentication cookie
+			|
+			v
+		You visit malicious.com
+			|
+			v
+		Malicious site triggers a request to bank.com
+			|
+			v
+		Browser automatically sends bank.com cookie
+			|
+			v
+		Bank server may execute the unwanted action
+
+
+How to prevent CSRF?
+
+	Protection			How it helps
+	CSRF token			Server requires a secret token that the malicious website cannot read.
+	SameSite cookies		Restricts when cookies are sent with cross-site requests.
+	Origin/Referer validation	Checks whether the request originated from an expected website.
+
+For your Node.js chat application, CSRF is mainly a concern when you authenticate users using cookies.
+
+If your frontend and backend use the same origin, CSRF is still possible. Same-origin deployment does not eliminate the risk because a malicious website can still attempt to send requests to your backend.
+
+Also, CORS alone is not a CSRF protection. CORS restricts certain cross-origin JavaScript interactions, but it does not necessarily prevent cross-site requests from being sent.
+
+
+
+Limitation
+CORS alone cannot prevent unwanted actions such as transferring money.
+
+	Let's understand why.
+	Example: Bank transfer
+	Suppose:
+	- You are logged in to bank.com.
+	- Your authentication cookie is stored in the browser.
+	- You visit malicious.com.
+	The malicious website contains:
+	<form action="https://bank.com/transfer" method="POST">
+	  <input name="to" value="attacker-account">
+	  <input name="amount" value="50000">
+	  <button type="submit">Submit</button>
+	</form>
+
+	<script>
+	  document.querySelector("form").submit();
+	</script>
+
+
+What happens?
+	1. You visit the malicious website.
+	2. It automatically submits the transfer request to bank.com.
+	3. The browser may automatically attach your bank authentication cookie.
+	4. The bank server receives the request.
+	5. If the server doesn't have CSRF protection, it might execute the transfer.
+	6. CORS may prevent the malicious website from reading the response, but the money could already be transferred!
+Important
+ Blocking access to the response does not undo the action performed by the server.
+
+So how do we prevent this?
+
+This is where CSRF protection comes in.
+
+Mechanism		Responsibility
+CORS			Controls cross-origin response access by browser JavaScript.
+CSRF token		Verifies that a state-changing request is legitimate.
+SameSite cookie		Restricts sending cookies in cross-site contexts.
+Authentication		Verifies the user's identity.
+Authorization		Verifies whether the user can perform the action.
+
+How CSRF token solves this
+When you log in to bank.com, the server provides a CSRF token.
+
+	For a money transfer, the frontend must include that token:
+	fetch("/transfer", {
+	  method: "POST",
+	  credentials: "include",
+	  headers: {
+	    "X-CSRF-Token": csrfToken,
+	    "Content-Type": "application/json"
+	  },
+	  body: JSON.stringify({
+	    to: "account123",
+	    amount: 50000
+	  })
+	});
+
+
+The server validates the token before executing the transfer.
+
+The malicious website cannot normally read the legitimate token because of the browser's same-origin policy.
+
+One important detail: A custom CSRF header also triggers a CORS preflight for cross-origin requests, but the server must still validate the token. Don't rely on preflight alone.
+
+
+Yes. Using both CSRF tokens and SameSite: 'Lax' is a good defense-in-depth approach for cookie-based authentication.
+
+    SameSite=Lax: Prevents cookies from being sent with most cross-site requests.
+
+    CSRF token: Verifies that state-changing requests originate from a legitimate application flow.
+
+	For your Node.js application:
+
+	res.cookie("sessionId", sessionId, {
+	    httpOnly: true,
+	    secure: true,
+	    sameSite: "lax"
+	});
+
+For sensitive operations such as:
+
+    Sending messages
+
+    Updating profile details
+
+    Changing passwords
+
+    Deleting accounts
+
+Validate the CSRF token on the server.
+
+Remember: SameSite is an additional browser-level defense, while CSRF token validation is an explicit server-side check. Neither should be confused with CORS.
+
+
+Imp Note:
+
+### Understanding CORS, CSRF, XSS, and CSP
+
+When a user logs into `bank.com`, the server creates a session and sends a session cookie to the browser. The browser stores this cookie and automatically attaches it to subsequent requests to `bank.com`, provided the cookie's settings allow it.
+
+Now, suppose the victim visits `malicious.com`. The attacker creates a request to `bank.com` to perform an unauthorized action, such as transferring money. The victim's browser may automatically attach the bank's session cookie to this request. The bank server receives the cookie, identifies the authenticated session, and may process the request if it does not have proper CSRF protection.
+
+**CORS (Cross-Origin Resource Sharing)** helps control whether JavaScript running on `malicious.com` can read the response from `bank.com`. The bank server sends CORS headers, and the browser checks whether the requesting origin is allowed. If it is not allowed, the browser prevents the attacker's JavaScript from reading the response. However, CORS does not necessarily stop the request from reaching the server or prevent the server from processing it.
+
+To prevent this type of attack, we use **CSRF protection**. The bank server generates a CSRF token and associates it with the user's session, for example, by storing it in Redis. The legitimate `bank.com` React application obtains this token and includes it in a custom request header whenever it performs a state-changing operation. The bank server validates the token before processing the request. Since JavaScript running on `malicious.com` cannot normally read data from `bank.com` because of the Same-Origin Policy, the attacker cannot obtain the correct CSRF token and the forged request is rejected.
+
+However, consider another situation: the attacker manages to inject malicious JavaScript directly into the `bank.com` React application. This is called **Cross-Site Scripting (XSS)**. Since the injected script executes under the `bank.com` origin, it may be able to read JavaScript-accessible data, including the CSRF token stored in React memory, and make authenticated requests on behalf of the victim.
+
+To reduce this risk, we use **Content Security Policy (CSP)**. When the browser initially requests `bank.com`, the server sends a CSP header along with the HTML response. The browser enforces this policy and restricts which scripts can execute and which external resources or connections the page can use. For example, CSP can block unauthorized inline scripts and scripts loaded from attacker-controlled domains. It can also restrict outgoing connections using the `connect-src` directive. CSP provides an additional layer of protection against XSS, but it does not replace safe React rendering and proper input/output handling.
+
+Finally, **SQL injection is a separate vulnerability**. We prevent it by using parameterized SQL queries rather than relying on CSP.

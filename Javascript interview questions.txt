@@ -1,19 +1,19 @@
 Javascript interview questions
 
-1 Weak map and map
-	In Weak map, key are object and function
-	In map, key can be string, boolean and number
+	1 Weak map and map
+		In Weak map, key are object and function
+		In map, key can be string, boolean and number
 
-2 Set
- 	A JavaScript Set is a collection of unique values
+	2 Set
+	 	A JavaScript Set is a collection of unique values
 
-3. what is the use of "new" keyword
-	use to create a instance 
-	
-4. Sementic tags?
- Clearly defines its content. Ex: <p>
- 
-5. full form of css? cascading style sheet
+	3. what is the use of "new" keyword
+		use to create a instance 
+		
+	4. Sementic tags?
+	 Clearly defines its content. Ex: <p>
+	 
+	5. full form of css? cascading style sheet
  
 ******************************************************
 Difference between map and objects
@@ -63,6 +63,10 @@ In summary:
 Edge cases:
 
 1. Type Coercion Edge Cases
+
+  	== compares value only.
+	=== compares type and value for primitives, but reference identity for objects and arrays.	
+
 	JavaScript often automatically converts values from one type to another. This is called type coercion, and it can produce unexpected results.
 	
 	Ex : == vs ===
@@ -75,7 +79,7 @@ Edge cases:
 		
 	Ex : null vs undefined
 		null == undefined; // true
-		null === undefined; // false
+		null === undefined; // false  
 		
 	Explanation:
 		null and undefined are treated as loosely equal.
@@ -224,7 +228,19 @@ Edge cases:
     
     Immutable : unable to change with time
     
-2. typeOf(null) //object 
+2. typeof(null) //object 
+
+   typeof({}) // object
+   
+   typeof(new Map()) //object
+   
+   typeof(new Set()) //object
+   
+   typeof([]) // object
+   
+   typeof(undefined) // undefined
+   
+   typeof(NaN) // number	
 
 3. null primitive data type meaning we assigned a value which is empty or point to no object 
    undefined primitive data type meaning we declared a variable but not assigned a value
@@ -900,9 +916,10 @@ Object.is : Object.is() does not look inside objects to compare their internal v
 
 	console.log(a[b]); // 456
 
-	    Explanation: Both b and c convert to the string "[object Object]" when used as keys. So a["[object Object]"] is set to 123, and then overwritten with 456. Use a Map if you need actual object references
-	    as keys. fetch() initiates an HTTP request and resolves once response headers are received, returning a Response object whose body is a stream; res.json() asynchronously consumes that stream, parses it
-	    as JSON, and returns a Promise.
+	    Explanation: Both b and c convert to the string "[object Object]" when used as keys. So a["[object Object]"] is set to 123, and then overwritten with 456. Use a Map if you need actual
+	    object references
+	    as keys. fetch() initiates an HTTP request and resolves once response headers are received, returning a Response object whose body is a stream; res.json() asynchronously consumes that
+	    stream, parses it as JSON, and returns a Promise.
 
 // Exception Handling: The try...finally Return Override
 
@@ -928,8 +945,8 @@ Object.is : Object.is() does not look inside objects to compare their internal v
 
 // Example 2: The classic .map(parseInt) trap
 	["1", "2", "3"].map(parseInt); // [1, NaN, NaN]
-	Explanation for .map(parseInt): .map() passes 3 arguments to its callback: (element, index, array). parseInt(string, radix) takes 2 arguments. So it executes:parseInt("1", 0) $\rightarrow$ 1 (radix 0
-	defaults to base 10)parseInt("2", 1) $\rightarrow$ NaN (base 1 is invalid)parseInt("3", 2) $\rightarrow$ NaN (3 is not a valid binary digit in base 2)
+	Explanation for .map(parseInt): .map() passes 3 arguments to its callback: (element, index, array). parseInt(string, radix) takes 2 arguments. So it executes:parseInt("1", 0) $\rightarrow$
+	1 (radix 0 defaults to base 10) parseInt("2", 1) $\rightarrow$ NaN (base 1 is invalid) parseInt("3", 2) $\rightarrow$ NaN (3 is not a valid binary digit in base 2)
 
 
 // Destructuring Default Values (undefined vs null)
@@ -949,15 +966,23 @@ Object.is : Object.is() does not look inside objects to compare their internal v
 	JavaScript
 
 	// Example 1: Empty array WITHOUT initial value
-	[].reduce((acc, curr) => acc + curr); 
-	// ❌ TypeError: Reduce of empty array with no initial value
+		[].reduce((acc, curr) => acc + curr); 
+		// ❌ TypeError: Reduce of empty array with no initial value
 
 	// Example 2: Single-element array WITHOUT initial value
-	[42].reduce((acc, curr) => {
-	  console.log("Callback ran!");
-	  return acc + curr;
-	});
-	// Output: 42 (The callback NEVER runs; 42 is returned directly)
+		[42].reduce((acc, curr) => {
+		  console.log("Callback ran!");
+		  return acc + curr;
+		});
+	
+		// Output: 42 (The callback NEVER runs; 42 is returned directly)
+	
+	// Case 2
+		[42, 41].reduce((acc, curr) => {
+		    return acc + curr;
+		});
+		callback will run acc =42 and curr =41
+		// Output: 83
 
     Explanation: Always pass an initial value (like 0 or {}) as the second argument to .reduce() to prevent crashes on empty arrays.
 

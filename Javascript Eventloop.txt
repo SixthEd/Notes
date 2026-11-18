@@ -93,3 +93,17 @@
 												 Microtasks First
 													 ▼
 												    Then Tasks
+												    
+												    
+Extras
+	setTimeout(() => {
+	    console.log("Timer finished");
+	}, 1000);
+
+
+	How it works
+	1. JavaScript calls setTimeout().
+	2. The Web API registers the callback and starts the timer.
+	3. JavaScript continues executing the remaining code.
+	4. When the timer expires, the callback is placed in the task queue.
+	5. When the call stack is empty, the event loop allows the callback to execute.

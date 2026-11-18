@@ -371,3 +371,36 @@ axios.interceptors.request.use((config) => {
   config.headers.Authorization = `Bearer ${accessToken}`;
   return config;
 });
+
+
+
+Note 2:
+
+	SELECT * FROM users
+	WHERE username = '' OR '1'='1' --'
+	AND password = 'anything';
+
+	'1'='1' is always true, and -- comments out the remaining SQL.
+
+
+	This can bypass authentication if the query is vulnerable  and give whole table so use 
+
+
+Prevention: Parameterized Queries
+	Instead of directly inserting user input into SQL, use placeholders.
+
+	Node.js + PostgreSQL (pg):
+	const query = `
+	    SELECT * FROM users
+	    WHERE username = $1
+	    AND password = $2
+	`;
+
+	const result = await pool.query(query, [username, password]);
+
+
+	Here:
+	- $1 represents username.
+	- $2 represents password.
+	- Values are passed separately from the SQL statement.
+	Even if an attacker supplies SQL commands as input, PostgreSQL treats them as data rather than executable SQL.
