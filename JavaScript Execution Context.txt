@@ -2,13 +2,13 @@ JavaScript Execution Context
 
 When we load a script or invoke a function a new execution Context is created and pushed onto the callStack (stack)
 
-What is execution context define the environment in which code is executed it contains many internal component that engines uses to keep track of the execution flow of that piece of code
+What is execution context define the environment in which our code is executed it contains many internal component that engines uses to keep track of the execution flow of that piece of code
 execution context uses environmental records to keep track and maintain the identifier bindings that have been created for the variable declarations and function declaration all the
 values within that context.
 
 Whenever we run the script so first script is loaded the global execution context is created and every execution context goes through two phases
-first phase we have the creation phase in which memory space is set variable declarations and function declaration and so on within that context and then 
-we have execution phase in which execution context is in the callstack and the code is actually executed
+first phase we have the creation phase in which memory space is set up for the variable declarations and function declaration and so on within that context and then 
+we have execution phase in which execution context is on the callstack and the code is actually executed
 
 Global execution context has many component
 Realm, lexical and variable environment

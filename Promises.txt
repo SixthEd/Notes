@@ -425,6 +425,11 @@ JavaScript Promises — Edge Cases and Key Behaviors
 	C. First to settle wins, not first in the array
 	-----------------------------------------------
 		A later input can win if it settles before earlier inputs.
+		
+		Promise.race([1, 2, 30])
+    			.then(console.log);
+    			
+    		o/p: 1
 
 6. Promise.any()
 
@@ -457,6 +462,9 @@ JavaScript Promises — Edge Cases and Key Behaviors
 		});
 
 		An empty input rejects with an AggregateError because no input can fulfill.
+		
+	note:  Promise.any([1, 2, 30]).then(console.log);
+		o/p: 1
 
 7. .then(), .catch(), and .finally()
 
@@ -547,6 +555,8 @@ JavaScript Promises — Edge Cases and Key Behaviors
 		// Output: Failed
 
 		A synchronous exception thrown by the executor rejects the Promise.
+		
+		Remember: An exception thrown inside a Promise executor automatically rejects that Promise.
 
 	D. The executor runs synchronously
 	----------------------------------
@@ -578,6 +588,9 @@ JavaScript Promises — Edge Cases and Key Behaviors
 
 		Returning a value from the executor does not fulfill the Promise. Call resolve(value)
 		to fulfill it.
+		
+		
+	note: Promise.resolve(throw new Error("Something went wrong")); //Syntax Error
 
 9. Async functions and await
 

@@ -108,6 +108,32 @@ A Promise is an object that represents the eventual completion or failure of an 
 Node js
 It is a JavaScript runtime environment built on the V8 engine that allows you to run JavaScript outside the browser (on the backend).
 
+Libuv: 
+It is a library written in C that provide event loop and use to handle non blocking operations network.
+
+Eventloop:
+The Event Loop is a mechanism in JavaScript that manages the execution of synchronous and asynchronous callbacks
+
+Character Encoding: 
+It is a set of rules used to convert characters into bytes so computers can store, transmit, and interpret text. Example: UTF-8.
+
+Buffer: 
+Buffer is a data structure use to  manage raw binary data in memory.  It is created using UNIT8Array that's why each of the index are of 8bits
+
+file System:
+In file system, we need to open file for reading and writing and it can create object called filehandler and a file descriptor also. fileHandler can be use as event emitter.
+
+Streams:
+Sending data in chunks. 
+or
+A Stream is a way of processing data in smaller chunks rather than loading the entire data into memory.
+
+stream object can use as event emitter.
+HighWaterMarkValue : 16kb is the size of write or read internal buffer value. It can be change.
+
+BackPressure:
+backpressure is a mechanism use in stream for controlling the memory usage so that system does not crash during the write process
+
 Express 
 Express is a lightweight web framework built on top of Node.js that helps you create servers and APIs easily.
 
@@ -128,3 +154,54 @@ browser side security.
 
 Oauth
 OAuth 2.0 is an authorization framework that enables users to grant an application access to their data from a third-party provider.
+
+Process.nextTick:
+process.nextTick() schedules a callback in the next-tick queue. It executes after the current JavaScript operation completes, before Node.js continues to the next event-loop phase.
+
+setImmediate:
+setImmediate() schedules a callback in the check phase of the event loop, which runs after the poll phase.
+	or
+"setImmediate() schedules a callback to run in the check phase of Node.js, after I/O callbacks are processed."
+	or
+"setImmediate() runs its callback after the current I/O processing is completed."
+
+process.nextTick()			setImmediate()
+Next-tick queue				Check phase
+Runs before event loop continues	Runs in check phase
+Higher priority				Lower priority
+
+Shallow copy:
+Shallow copy means creating a new object by copying the top-level properties, but nested objects still share the same reference. Therefore, changes to nested objects in the copied object can also affect the original object.
+
+	const a = {
+	    name: "John",
+	    address: {
+		city: "Delhi"
+	    }
+	};
+
+	const b = { ...a };
+
+	b.name = "Alex";
+	console.log(a.name); // John
+
+	b.address.city = "Mumbai";
+	console.log(a.address.city); // Mumbai
+
+Deep copy:
+Deep copy means creating a completely independent copy of an object, including its nested objects.
+
+	const a = {
+	    name: "John",
+	    address: {
+		city: "Delhi"
+	    }
+	};
+
+	const b = structuredClone(a);
+
+	b.name = "Alex";
+	b.address.city = "Mumbai";
+
+	console.log(a.name);          // John
+	console.log(a.address.city);  // Delhi

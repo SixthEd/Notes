@@ -92,6 +92,9 @@ What is it?
 	or
 	Session is server-side storage.
 	Browser stores only a session ID cookie.
+	
+	"A session is a server-side mechanism for maintaining user state across multiple HTTP requests. The server stores session data and generates a unique session ID, which is sent to the client through a 
+	cookie. The client sends this cookie with subsequent requests, allowing the server to retrieve the corresponding session data."
 
 	Where stored?
 

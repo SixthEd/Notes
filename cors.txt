@@ -301,3 +301,27 @@ However, consider another situation: the attacker manages to inject malicious Ja
 To reduce this risk, we use **Content Security Policy (CSP)**. When the browser initially requests `bank.com`, the server sends a CSP header along with the HTML response. The browser enforces this policy and restricts which scripts can execute and which external resources or connections the page can use. For example, CSP can block unauthorized inline scripts and scripts loaded from attacker-controlled domains. It can also restrict outgoing connections using the `connect-src` directive. CSP provides an additional layer of protection against XSS, but it does not replace safe React rendering and proper input/output handling.
 
 Finally, **SQL injection is a separate vulnerability**. We prevent it by using parameterized SQL queries rather than relying on CSP.
+
+
+CSP can control:
+1. JavaScript: Which scripts are allowed to execute.
+2. CSS: Which stylesheets are allowed.
+3. Images: Which image sources are allowed.
+4. Connections: Which servers JavaScript can connect to using fetch, WebSocket, etc.
+5. Frames: Which sources can be embedded.
+
+there are two common approaches, and it's important not to confuse the session cookie with the CSRF token.
+	Approach 1: Synchronizer Token Pattern
+	1. Server generates a CSRF token.
+	2. Server stores the token in the user's session.
+	3. Server sends the CSRF token to the client in the HTML response.
+	4. Client stores it in memory or a hidden form field.
+	5. Client sends it back in a custom header, such as X-CSRF-Token.
+	6. Server compares it with the token stored in the session.
+	Approach 2: Double Submit Cookie Pattern
+	1. Server generates a CSRF token.
+	2. Server sends it in a cookie.
+	3. Client reads the token and sends the same value in a custom header.
+	4. Server validates the cookie and header values (ideally using a signed or session-bound token
+	
+"To prevent XSS from accessing CSRF tokens, we should primarily prevent XSS using strict CSP, output encoding, and HTML sanitization. HttpOnly protects session cookies but cannot protect JavaScript-accessible CSRF tokens from same-origin XSS."

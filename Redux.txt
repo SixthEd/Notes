@@ -138,6 +138,38 @@ How Redux knows which reducer handles which action
 		  user: userReducer
 		});
 
+	Example:
+		1. Register the reducer in the store
+			export const store = configureStore({
+			  reducer: {
+			    todo: todoReducer
+			  }
+			});
+			Here, todo is the key under which the reducer's state is stored.
+		2. Access that state using useSelector
+			const todos = useSelector((state) => state.todo.todos);
+			Let's break down the state structure:
+			state = {
+			  todo: {          // Store key
+			    todos: []      // initialState property
+			  }
+			};
+		So:
+		- state → Entire Redux store state.
+		- state.todo → State managed by todoReducer.
+		- state.todo.todos → Actual todos array.
+		Remember this rule:
+
+		The key you define inside configureStore determines how you access that slice through useSelector.
+
+		For example, if you change the store to:
+		reducer: {
+		  tasks: todoReducer
+		}
+		You would access todos using:
+		const todos = useSelector(state => state.tasks.todos);
+		The slice's internal name ("todo") does not determine this access path. The store key (tasks or todo) does.
+
 3️⃣ Dispatch flow
 	dispatch(add({ input: "JS" }));
 
@@ -222,3 +254,27 @@ How Redux knows which reducer handles which action
 			↓
 		React re-renders
 
+
+Notes:
+ 	reducers: {
+		  addTodo: {
+			    reducer: (state, action) => {
+			      state.todos.push(action.payload);
+			    },
+
+			    prepare: (text) => {
+			      return {
+				payload: {
+				  id: nanoid(),
+				  text: text
+				}
+			      };
+			    }
+		  },
+
+		  removeTodo: (state, action) => {
+		    state.todos = state.todos.filter(
+		      todo => todo.id !== action.payload
+		    );
+ 		 }
+		}

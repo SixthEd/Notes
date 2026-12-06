@@ -41,6 +41,28 @@ flow:
 		↓
 	User is logged in
 	
+1. Client ID
+	- Identifies your OAuth application.
+	- It is public and can safely be exposed in frontend code.
+	- It is not a secret.
+2. Client Secret
+	- Proves the identity of a confidential OAuth client.
+	- Must be stored securely on the backend.
+	- If stolen, an attacker may impersonate your application.
+3. Authorization Code
+	- A temporary, short-lived code issued after user authorization.
+	- Normally can be exchanged only once.
+	- It is not a reusable access token.
+	
+What happens if both client secret and authorization code are stolen?
+The attacker may exchange the authorization code for an access token, provided the other OAuth checks pass.
+
+But there's an important correction to your statement:
+
+They cannot use the same authorization code to generate unlimited access tokens.
+
+Authorization codes are single-use. Once successfully exchanged, another exchange should be rejected.
+	
 	
 Pkce 
 Proof code for key exchange
@@ -48,13 +70,21 @@ Proof code for key exchange
 If we create a mobile app or SPA (single page application) who does not has backend and we want to login using oauth then someone can do Man in the middle attack and can stole your secret key.
 
 Before PKCE we send the login request with client id  but here we create a random password with each request this random password is called (code verifier) then we hashed it we called it (code challenge)
-then this code_challenge is send with the client id and send which algorithm are you using for code_challenge. Now google send back consent form if user allows it then google backend store the code + code_challenge + algo and send back the code . Now for the token we send back code+ code_verifier to the google backend .Google check the code in the backend and convert the code_verifier using sha256 algo to hash it and compare with already stored code_challenge if both are same then it will generate and return back the access token.
+then this code_challenge is send with the client id and send which algorithm are you using for code_challenge. Now google send back consent form if user allows it then google backend store the code + code_challenge + algo and send back the code . Now , for the token we send back code+ code_verifier to the google backend .Google check the code in the backend and convert the code_verifier using sha256 algo to hash it and compare with already stored code_challenge if both are same then it will generate and return back the access token.
 Now for each code a new verifier is create but without pkce secret remain same so we can create as many token 
 
 	client_id&code_challenge&sha256
 
 	code_verifier = randomPassword
 	code_challenge = sha256(code_verifier)  sha256 is hashing technique
+
+Without PKCE
+
+	Client Secret + Authorization Code → Potential token compromise
+
+With PKCE
+
+	Client Secret + Authorization Code + Original Code Verifier → Token exchange can proceed
 	
 
 	

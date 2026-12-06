@@ -205,8 +205,8 @@ Edge cases:
 		try {
     			throw new Error("Oops");
 		} catch (e) {
-    		let x = 10;
-	}
+    			let x = 10;
+		}
 	console.log(x); // ReferenceError
 
 
@@ -992,7 +992,7 @@ Array Destructuring:
 
 	console.log(fName,lName)  Rohan Kumar
 
-	Rest Parameter:
+Rest Parameter:
 
 	The rest parameter allows a function to accept any number of arguments as an array.
 	

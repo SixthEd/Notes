@@ -397,3 +397,16 @@ Difference Array Idea
 	Range Addition (+x)	✅ Yes	Prefix sum reconstructs the values.
 	Range Subtraction (-x)	✅ Yes	Same idea; subtraction is just adding a negative value.
 	Range Increment/Decrement	✅ Yes	Same as addition/subtraction.
+
+
+*****************************
+Subarray
+
+contribution of an element 
+
+Total Contribution(i)=(i+1)(n-i)
+
+
+contribution of an element in subsequence
+
+Total Contribution = 2^(n-1)
